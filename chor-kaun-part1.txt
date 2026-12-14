@@ -1,0 +1,32 @@
+# Chor Kaun? Part 1  (sample script)
+TITLE: The Missing Diamond
+CASE: 1
+SUSPECTS: Chef, Gardener, Maid
+
+SCENE: old haveli at night, rain
+HOOK: Can you catch the thief?
+
+SCENE: dark hall at night
+NARRATOR: The lights went out at *9 PM*...
+
+SCENE: museum spotlight
+STAMP: STOLEN!
+NARRATOR: ...and the diamond necklace *vanished!*
+
+SCENE: hall at night
+Detective: Where were you at 9 PM?
+
+SCENE: kitchen at night, candles
+Chef: I was in the kitchen, lighting *candles* for everyone.
+
+SCENE: garden gate at night, rain
+Gardener: I was outside, locking the *front gate*.
+
+SCENE: bedroom at night
+Maid: I was in my room, watching *TV*.
+
+SCENE: hall at night
+QUESTION: Who is lying?
+NARRATOR: One of them is *lying*. Who stole it?
+TIMER: 5
+CTA: Who stole the diamond? | Answer in Part 2

@@ -1,0 +1,33 @@
+# Chor Kaun? Part 1, Hindi/Urdu version (needs your Gemini key for Hindi/Urdu voices)
+LANGUAGE: roman
+TITLE: Gayab Haar
+CASE: 1
+SUSPECTS: Chef, Gardener, Maid
+
+SCENE: old haveli at night, rain
+HOOK: Kya aap chor pakad sakte ho?
+
+SCENE: dark hall at night
+NARRATOR (suspense): Raat ke theek *9 baje*... bijli chali gayi.
+
+SCENE: museum spotlight
+STAMP: STOLEN!
+NARRATOR (shocked): ...aur heeron ka haar *gayab* ho gaya!
+
+SCENE: hall at night
+Detective (firm, suspicious): 9 baje tum sab kahan the? Sach sach batao!
+
+SCENE: kitchen at night, candles
+Chef (nervous, defensive): Maine kuch nahi kiya, sahab! Main to kitchen mein sab ke liye *mombatti* jala raha tha.
+
+SCENE: garden gate at night, rain
+Gardener (gussa): Mujh par shak mat karo! Main baahar *gate* band kar raha tha.
+
+SCENE: bedroom at night
+Maid (darr): Main... main to apne kamre mein *TV* dekh rahi thi. Kasam se!
+
+SCENE: hall at night
+QUESTION: Jhooth kaun bol raha hai?
+NARRATOR (whispers): In mein se ek *jhooth* bol raha hai. Chor kaun hai?
+TIMER: 5
+CTA: Haar kisne churaya? | Jawab Part 2 mein

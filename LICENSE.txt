@@ -1,0 +1,3 @@
+Fonts in this folder are used under the SIL Open Font License 1.1 (https://openfontlicense.org):
+- Luckiest Guy by Astigmatic (Google Fonts), via @fontsource/luckiest-guy
+- Poppins by Indian Type Foundry (Google Fonts), via @fontsource/poppins

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Shorts Maker</title>
+<meta name="description" content="Paste a script, get a finished YouTube Short (MP4). Runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%236a2bd9'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='%23ffd83d' font-family='Arial Black'>?</text></svg>">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">?</span> AI Shorts Maker</div>
+  <nav>
+    <button class="tab active" data-page="make">🎬 Make video</button>
+    <button class="tab" data-page="chars">🧑 Characters</button>
+    <button class="tab" data-page="settings">⚙️ Settings</button>
+    <button class="tab" data-page="help">❓ Help</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ MAKE VIDEO ============ -->
+<section id="page-make" class="page active">
+  <div class="cols">
+    <div class="col-left">
+      <div class="card">
+        <h2><span class="step">1</span> Write your script</h2>
+        <p class="hint">Write the story in the simple format below, or paste any story and press <b>Plan my video</b>. <span class="ur">Script likho ya paste karo.</span></p>
+        <div class="row wrap">
+          <button class="small ghost" id="ex1">Example: Chor Kaun Part 1</button>
+          <button class="small ghost" id="ex2">Example: Part 2</button>
+          <button class="small ghost" id="ex3">Example: Hindi/Urdu</button>
+          <button class="small ghost" id="clear">Clear</button>
+          <button class="small ghost" id="undoAi" hidden>↩ Undo AI changes</button>
+        </div>
+        <textarea id="script" spellcheck="false" placeholder="TITLE: The Missing Diamond&#10;CASE: 1&#10;SUSPECTS: Chef, Gardener, Maid&#10;&#10;SCENE: old haveli at night, rain&#10;HOOK: Can you catch the thief?&#10;NARRATOR: The lights went out at *9 PM*...&#10;Chef: I was in the kitchen, lighting *candles*.&#10;QUESTION: Who is lying?&#10;TIMER: 5&#10;CTA: Who stole the diamond? | Answer in Part 2"></textarea>
+        <details class="cheat">
+          <summary>📋 Script format (cheat sheet)</summary>
+          <table>
+            <tr><td><code>TITLE: ...</code></td><td>Title in the top bar</td></tr>
+            <tr><td><code>CASE: 1</code> / <code>PART: 2</code></td><td>Case number / answer video</td></tr>
+            <tr><td><code>SUSPECTS: A, B, C</code></td><td>People with A/B/C badges</td></tr>
+            <tr><td><code>SCENE: kitchen at night, rain</code></td><td>New background (optional: without SCENE lines the site picks backgrounds itself)</td></tr>
+            <tr><td><code>HOOK: ...</code></td><td>Big opening question</td></tr>
+            <tr><td><code>NARRATOR: ...</code> or a plain line</td><td>Narrator speaks</td></tr>
+            <tr><td><code>Chef: ...</code></td><td>Character speaks (saved picture is used if you made one)</td></tr>
+            <tr><td><code>Chef (hairan): ...</code></td><td>Face: happy, surprised/hairan, sad, angry/gussa, scared/darr</td></tr>
+            <tr><td><code>*word*</code></td><td>Red highlighted word</td></tr>
+            <tr><td><code>STAMP: STOLEN!</code></td><td>Red stamp on the scene</td></tr>
+            <tr><td><code>QUESTION: Who is lying?</code></td><td>Question banner + suspects</td></tr>
+            <tr><td><code>TIMER: 5</code></td><td>5-4-3-2-1 countdown</td></tr>
+            <tr><td><code>CTA: Who did it? | Answer in Part 2</code></td><td>"Comment your answer" card</td></tr>
+            <tr><td><code>WINNER: Name | @handle | comment</code></td><td>Winner card (Part 2)</td></tr>
+            <tr><td><code>CLUE: No power, no TV</code></td><td>Clue card (red X if it says no/not/off)</td></tr>
+            <tr><td><code>REVEAL: Maid | Case closed</code></td><td>Shows who did it</td></tr>
+            <tr><td><code>NEXT: Case #2 | The Missing Cake | cake</code></td><td>Next-case teaser</td></tr>
+            <tr><td><code>SCENE: image: mybg</code></td><td>Use a background picture you uploaded</td></tr>
+            <tr><td><code>VOICE: Chef = am_adam</code></td><td>Pick a voice for someone</td></tr>
+            <tr><td><code>LANGUAGE: roman</code></td><td>english, hindi, urdu, or roman (Hindi/Urdu in English letters)</td></tr>
+            <tr><td><code>Chef (gussa): ...</code></td><td>Feeling: khush, hairan, udaas, gussa, darr, or your own words like <code>(nervous, defensive)</code></td></tr>
+            <tr><td><code>[whispers] Koi hai?</code></td><td>Voice tags for Gemini voices: [whispers], [laughs], [sighs]… not shown on screen</td></tr>
+            <tr><td><code>MUSIC: mystery</code></td><td>mystery, tense, happy or none</td></tr>
+          </table>
+        </details>
+        <label class="lbl">Theme or wishes (optional, used by the AI helper)</label>
+        <input id="theme" placeholder="e.g. funny school mystery, 45 seconds">
+        <div class="planner">
+          <span class="lbl">Who plans the scenes?</span>
+          <label><input type="radio" name="planner" value="free" checked> Free (no key needed)</label>
+          <label><input type="radio" name="planner" value="gemini"> Gemini <small id="gemState"></small></label>
+          <label><input type="radio" name="planner" value="claude"> Claude <small id="claudeState"></small></label>
+        </div>
+        <button class="big" id="planBtn">✨ Plan my video</button>
+        <div id="planMsg" class="msg"></div>
+      </div>
+
+      <div class="card" id="planCard" hidden>
+        <h2><span class="step">2</span> Check the plan</h2>
+        <p class="hint">The site picked a background for every scene. Change anything you don't like. <span class="ur">Jo pasand na ho, yahan badal do.</span></p>
+        <div id="sceneList"></div>
+        <h3>Voices</h3>
+        <p id="langMsg" class="msg"></p>
+        <div id="castList"></div>
+        <div class="row wrap opts">
+          <label>Music <select id="music"><option value="mystery">Mystery</option><option value="tense">Tense</option><option value="happy">Happy</option><option value="none">No music</option></select></label>
+          <label>Language <select id="lang"><option value="auto">Auto</option><option value="english">English</option><option value="hindi">Hindi</option><option value="urdu">Urdu</option><option value="roman">Roman Hindi/Urdu</option></select></label>
+          <label>Sound effects <select id="sfxLevel"><option value="normal" selected>Normal</option><option value="low">Low</option><option value="off">Off</option><option value="high">Loud</option></select></label>
+          <label>Voice speed <select id="speed"><option value="0.95">Slow</option><option value="1" selected>Normal</option><option value="1.05">A bit fast</option><option value="1.1">Fast</option></select></label>
+          <label class="chk"><input type="checkbox" id="voiceOn" checked> Voices on</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-right">
+      <div class="card sticky">
+        <h2><span class="step">3</span> Preview &amp; make video</h2>
+        <div class="phone"><canvas id="preview" width="1080" height="1920"></canvas>
+          <div class="ph-empty" id="phEmpty">Your Short will show here.<br>Press <b>Plan my video</b>.</div></div>
+        <div class="row player">
+          <button class="small" id="playBtn" disabled>▶ Play preview</button>
+          <input type="range" id="scrub" min="0" max="1000" value="0" disabled>
+          <span id="timeLbl">0:00</span>
+        </div>
+        <p class="hint tiny">Preview is silent. The final video has voices, music and sounds.</p>
+        <button class="big go" id="makeBtn" disabled>🎬 Make my video (MP4)</button>
+        <div id="progress" hidden>
+          <div class="pstep" id="pText">Starting…</div>
+          <div class="bar"><div id="pBar"></div></div>
+          <button class="small ghost" id="stopBtn">Stop</button>
+        </div>
+        <div id="result" hidden>
+          <video id="outVideo" controls playsinline></video>
+          <a class="big go dl" id="dlBtn" download="short.mp4">⬇ Download MP4</a>
+          <p class="hint tiny" id="resInfo"></p>
+        </div>
+        <div id="makeMsg" class="msg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHARACTERS ============ -->
+<section id="page-chars" class="page">
+  <div class="card">
+    <h2>Your characters</h2>
+    <p class="hint">Upload a picture once (PNG with see-through background looks best). Then in your script write <code>Name: line</code> and this character will speak with its own voice. <span class="ur">Ek dafa picture daalo, phir script mein naam likho.</span></p>
+    <div id="charGrid" class="grid"></div>
+  </div>
+  <div class="card">
+    <h2 id="charFormTitle">Add a character</h2>
+    <div class="form">
+      <label class="lbl">Name (exactly as you will write it in the script)</label>
+      <input id="cName" placeholder="e.g. Inspector">
+      <label class="lbl">Short description (optional)</label>
+      <input id="cDesc" placeholder="e.g. smart detective, our channel's main character">
+      <div class="row wrap">
+        <label>Gender <select id="cGender"><option value="m">Male</option><option value="f">Female</option></select></label>
+        <label>Voice <select id="cVoice"></select></label>
+        <button class="small ghost" id="cListen">▶ Listen</button>
+      </div>
+      <label class="lbl">Main picture</label>
+      <input type="file" id="cImg" accept="image/*">
+      <details>
+        <summary>Extra pictures for faces (optional)</summary>
+        <p class="hint">Used when you write e.g. <code>Inspector (hairan): ...</code></p>
+        <div class="moods">
+          <label>Happy <input type="file" data-mood="happy" accept="image/*"></label>
+          <label>Surprised / hairan <input type="file" data-mood="surprised" accept="image/*"></label>
+          <label>Sad <input type="file" data-mood="sad" accept="image/*"></label>
+          <label>Angry / gussa <input type="file" data-mood="angry" accept="image/*"></label>
+          <label>Scared / darr <input type="file" data-mood="scared" accept="image/*"></label>
+        </div>
+      </details>
+      <div class="row"><button class="big" id="cSave">💾 Save character</button><button class="small ghost" id="cCancel" hidden>Cancel</button></div>
+      <div id="cMsg" class="msg"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Your own backgrounds (optional)</h2>
+    <p class="hint">Most people never need this: backgrounds are made automatically. If you want your own picture, upload it here and write <code>SCENE: image: name</code>.</p>
+    <div class="row wrap"><input id="bName" placeholder="name, e.g. myroom"><input type="file" id="bImg" accept="image/*"><button class="small" id="bSave">Upload</button></div>
+    <div id="bgGrid" class="grid"></div>
+  </div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section id="page-settings" class="page">
+  <div class="card">
+    <h2>AI helper keys (optional)</h2>
+    <div class="note">🔒 <b>Your keys stay only in this browser</b> on this device. They are never put on GitHub or sent anywhere except straight to Google or Anthropic when you press "Plan my video". <span class="ur">Key sirf is browser mein rehti hai. Kisi ko chat mein mat bhejna.</span></div>
+    <label class="lbl">Google Gemini key (free from Google AI Studio)</label>
+    <div class="row"><input type="password" id="gKey" placeholder="paste Gemini key here" autocomplete="off"><button class="small ghost" id="gTest">Test</button></div>
+    <p class="hint tiny">Get one at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. The site picks the newest "Flash" model your key can use.</p>
+    <label class="lbl">Anthropic Claude key (paid, optional)</label>
+    <div class="row"><input type="password" id="aKey" placeholder="paste Claude key here" autocomplete="off">
+      <select id="aModel"><option value="claude-opus-5-5">Claude Opus 5.5 (best)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (cheaper)</option></select></div>
+    <div class="row"><button class="big" id="saveKeys">💾 Save</button><button class="small danger" id="delKeys">Delete my keys</button></div>
+    <div id="kMsg" class="msg"></div>
+  </div>
+  <div class="card">
+    <h2>Default voices</h2>
+    <div class="row wrap"><label>Narrator voice <select id="nVoice"></select></label><button class="small ghost" id="nListen">▶ Listen</button></div>
+    <p class="hint tiny"><b>English voices</b> are made in your browser for free (Kokoro), no limit. The first time, about 90 MB downloads once.<br>
+    <b>Hindi / Urdu voices with feeling</b> are made by Google Gemini with your own Gemini key (above). Google's free limit is small (about 10 lines a day per voice model; the site tries the next model when one runs out). Finished lines are saved in this browser, so remaking the same video doesn't use the limit again. With billing on in Google AI Studio it costs very little.</p>
+  </div>
+</section>
+
+<!-- ============ HELP ============ -->
+<section id="page-help" class="page">
+  <div class="card help">
+    <h2>How to use (Roman Urdu)</h2>
+    <ol>
+      <li><b>Script likho</b> "Make video" page par. Example button dabao to dekho format kaisa hai.</li>
+      <li>Background khud ban jayega: script mein jagah ka naam ho (kitchen, garden, haveli, school, park…) to wahi scene banega. Chaho to <code>SCENE:</code> line se khud bata do.</li>
+      <li>Character ki picture ek dafa "Characters" page par daalo. Script mein <code>Naam: line</code> likho to wo bolega. Picture na ho to cartoon khud ban jata hai (chef, maid, detective waghera kapdon ke saath).</li>
+      <li><b>✨ Plan my video</b> dabao. Scenes check karo, chaho to background badlo.</li>
+      <li><b>🎬 Make my video</b> dabao. Pehli dafa voice model download hoga (thora waqt). Phir MP4 <b>Download</b> karo aur YouTube Shorts par upload karo.</li>
+    </ol>
+    <h3>Tips</h3>
+    <ul>
+      <li>Computer par <b>Chrome ya Edge</b> best hai. Phone par bhi chal sakta hai magar slow.</li>
+      <li>Video 3 minute se lambi na ho (Shorts limit). 30–60 second best hai.</li>
+      <li>Winner ka naam asli comment se hi likho, fake na banao.</li>
+      <li><b>Hindi/Urdu aawaz:</b> Settings mein Gemini key daalo. Script Hindi/Urdu (ya Roman Urdu) mein likho, site khud pehchaan legi aur Gemini voices laga degi. Ye jazbaat ke saath bolti hain: <code>Chef (darr): Maine kuch nahi kiya!</code></li>
+      <li>Gemini ki free limit kam hai (taqreeban 10 lines roz har model). Jo lines ban gayi wo browser mein save rehti hain.</li>
+      <li>English voices bilkul free hain, koi key nahi chahiye. Gemini/Claude key optional hai.</li>
+      <li>API key kabhi chat ya kisi aur ko mat bhejo. Sirf Settings mein paste karo.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer>Made for my channel · Runs fully in your browser · <a href="https://github.com/hexgrad/kokoro" target="_blank" rel="noopener">Kokoro voices</a> · <a href="https://mediabunny.dev" target="_blank" rel="noopener">Mediabunny</a></footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

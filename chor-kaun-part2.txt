@@ -1,0 +1,24 @@
+# Chor Kaun? Part 2  (sample script)
+TITLE: The Missing Diamond
+CASE: 1
+PART: 2
+SUSPECTS: Chef, Gardener, Maid
+
+SCENE: hall at night
+WINNER: Ahmed Khan | @ahmed.khan | It is C! The maid. No power = no TV!
+
+QUESTION: Who stole it?
+NARRATOR: So, who stole the necklace?
+
+SCENE: bedroom at night
+CLUE: 9 PM: power out
+NARRATOR: Lights out at *9 PM*... no power,
+CLUE: No power, no TV
+NARRATOR: so how could she watch *TV*?
+
+SCENE: hall at night
+REVEAL: Maid | Case closed
+NARRATOR: The necklace was hidden in her *apron!*
+
+NEXT: Case #2 | The Missing Cake | cake
+NARRATOR: Case closed! Case 2 is coming soon. *Follow* so you do not miss it!
